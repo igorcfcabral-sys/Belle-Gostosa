@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Treino Março - Belle</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { background-color: #0f172a; color: white; font-family: -apple-system, BlinkMacSystemFont, sans-serif; }
+        .card { background: #1e293b; border-radius: 12px; padding: 15px; margin-bottom: 12px; transition: all 0.2s; border: 1px solid #334155; }
+        .done { border-left: 6px solid #22c55e; opacity: 0.5; transform: scale(0.98); }
+        .sub-btn { background: #334155; font-size: 0.7rem; padding: 2px 8px; border-radius: 4px; color: #94a3b8; }
+        .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.8); align-items: center; justify-content: center; z-index: 50; padding: 20px; }
+    </style>
+</head>
+<body class="pb-24">
+    <header class="p-6 text-center bg-slate-900 border-b border-slate-800">
+        <h1 class="text-xl font-bold text-yellow-500 italic">SÃO MIGUELITO</h1>
+        <p class="text-xs text-slate-400 uppercase tracking-widest">Academia Avançado</p>
+    </header>
+
+    <nav class="flex justify-around bg-slate-900 p-2 sticky top-0 z-40 border-b border-slate-800">
+        <button onclick="showTreino('A')" class="nav-btn bg-pink-600 w-12 h-12 rounded-full font-bold shadow-lg">A</button>
+        <button onclick="showTreino('B')" class="nav-btn bg-blue-600 w-12 h-12 rounded-full font-bold shadow-lg">B</button>
+        <button onclick="showTreino('C')" class="nav-btn bg-orange-600 w-12 h-12 rounded-full font-bold shadow-lg">C</button>
+        <button onclick="showTreino('D')" class="nav-btn bg-purple-600 w-12 h-12 rounded-full font-bold shadow-lg">D</button>
+        <button onclick="showTreino('E')" class="nav-btn bg-emerald-600 w-12 h-12 rounded-full font-bold shadow-lg">E</button>
+    </nav>
+
+    <main id="app-content" class="p-4">
+        </main>
+
+    <div id="sub-modal" class="modal" onclick="closeModal()">
+        <div class="bg-slate-800 p-6 rounded-2xl w-full max-w-sm border border-slate-700" onclick="event.stopPropagation()">
+            <h4 class="text-yellow-500 font-bold mb-4">Pode substituir por:</h4>
+            <ul id="sub-list" class="space-y-3 text-slate-200"></ul>
+            <button onclick="closeModal()" class="mt-6 w-full py-2 bg-slate-700 rounded-lg font-bold">Fechar</button>
+        </div>
+    </div>
+
+    <div id="timer-display" class="fixed bottom-6 left-1/2 -translate-x-1/2 bg-yellow-500 text-black px-8 py-3 rounded-full font-black shadow-2xl hidden z-50">
+        DESCANSO: <span id="time-count">00:00</span>
+    </div>
+
+    <script>
+        const subs = {
+            "Elevação Pélvica": "Agachamento Sumô no Smith ou Halter",
+            "Agachamento Smith": "Barra Livre ou Halteres",
+            "Cadeira Abdutora": "Abdução com Elástico, Caneleira ou Polia",
+            "Cadeira Adutora": "Adução na Polia ou Caneleira",
+            "Mesa Flexora": "Cadeira Flexora ou Flexão em pé",
+            "Leg Press": "Hack Machine ou Leg Horizontal",
+            "Puxada Aberta": "Graviton",
+            "Agachamento Unilateral": "Afundo no Banco"
+        };
+
+        const treinos = {
+            'A': {
+                titulo: "Ênfase Glúteo e Posterior",
+                cor: "text-pink-400",
+                exercicios: [
+                    { n: "01- Mobilidade", s: "1X", r: "Ver Vídeo", d: "0:00", m: "Mobilidade" },
+                    { n: "02- Elevação Pélvica (Barra/Máq) + 03- Agachamento Livre", s: "4", r: "12 / 10", d: "1:30", m: "Supersérie" },
+                    { n: "04- Agachamento Unilateral Smith (Step frente)", s: "3", r: "12+12", d: "2:00", m: "Tradicional" },
+                    { n: "05- Leg Press 45 (Pernas Abduzidas)", s: "5", r: "10 (Até embaixo)", d: "1:30", m: "Tradicional" },
+                    { n: "06- Stiff com Halteres", s: "4", r: "10", d: "2:00", m: "Tradicional" },
+                    { n: "07- Cadeira Abdutora", s: "3", r: "12 (3s isometria)", d: "2:00", m: "Isometria" },
+                    { n: "08- Flexão Plantar no Leg", s: "3", r: "20", d: "1:30", m: "Tradicional" }
+                ]
+            },
+            'B': {
+                titulo: "Ombro e Tríceps",
+                cor: "text-blue-400",
+                exercicios: [
+                    { n: "01- Flexão de Ombros (Halter)", s: "4", r: "12", d: "1:30", m: "Tradicional" },
+                    { n: "02- Desenvolvimento Aberto (Halter)", s: "3", r: "8 + Drop + 8", d: "1:30", m: "Drop Set" },
+                    { n: "03- Abdução Cross + 04- Remada Alta Cross", s: "3", r: "12+12 / 10", d: "1:30", m: "Supersérie" },
+                    { n: "05- Crucifixo Invertido Máq + 06- Tríceps Francês", s: "4", r: "12 / 10", d: "2:00", m: "Supersérie" },
+                    { n: "07- Tríceps Barra Reta Cross", s: "3", r: "10 + 5s pausa + 8", d: "1:00", m: "Rest Pause" },
+                    { n: "08- Abdominal na Máquina", s: "5", r: "20", d: "1:30", m: "Tradicional" }
+                ]
+            },
+            'C': {
+                titulo: "Ênfase Quadríceps",
+                cor: "text-orange-400",
+                exercicios: [
+                    { n: "01- Mobilidade", s: "1X", r: "Ver Vídeo", d: "0:00", m: "Mobilidade" },
+                    { n: "02- Agachamento Smith (Paralelas)", s: "4", r: "12", d: "1:30", m: "Tradicional" },
+                    { n: "03- Agachamento Búlgaro Smith", s: "4", r: "12+12", d: "1:30", m: "Tradicional" },
+                    { n: "04- Leg 45 + 05- Agachamento Halter (Calcanhar alto)", s: "3", r: "10+10s Iso / 15", d: "2:00", m: "Isometria/Supersérie" },
+                    { n: "06- Cadeira Adutora", s: "4", r: "12 Lentas", d: "1:00", m: "Super Slow" }
+                ]
+            },
+            'D': {
+                titulo: "Ênfase Costas e Bíceps",
+                cor: "text-purple-400",
+                exercicios: [
+                    { n: "01- Puxada Aberta Corda + 02- Extensão Ombros Corda", s: "4", r: "12 / 12 (2s pico)", d: "1:00", m: "Supersérie" },
+                    { n: "03- Puxada Aberta Pulley", s: "4", r: "10", d: "1:30", m: "Tradicional" },
+                    { n: "04- Remada Aberta Máquina", s: "3", r: "10", d: "2:00", m: "Tradicional" },
+                    { n: "05- Rosca Bíceps Cross (Barra Reta)", s: "3", r: "6 + Drop + 8 + Drop + 10", d: "1:30", m: "Drop Set" },
+                    { n: "06- Rosca Martelo (Halteres)", s: "3", r: "12", d: "1:00", m: "Tradicional" }
+                ]
+            },
+            'E': {
+                titulo: "Ênfase Glúteo",
+                cor: "text-emerald-400",
+                exercicios: [
+                    { n: "01- Agachamento Sumô (Halter)", s: "4", r: "8 + 10s pausa + 10", d: "1:30", m: "Rest-Pause" },
+                    { n: "02- Agachamento Unilateral (Halter/2 Steps)", s: "3", r: "10+10", d: "1:30", m: "Tradicional" },
+                    { n: "03- Mesa Flexora", s: "4", r: "10 (Pesadas)", d: "1:30", m: "Tradicional" },
+                    { n: "04- Leg Press Unilateral", s: "3", r: "10+10", d: "2:00", m: "Tradicional" },
+                    { n: "05- Extensão Quadril Perna Estendida", s: "5", r: "10+10", d: "1:30", m: "Tradicional" }
+                ]
+            }
+        };
+
+        function showTreino(id) {
+            const container = document.getElementById('app-content');
+            const t = treinos[id];
+            
+            let html = `<h2 class="text-2xl font-black mb-1 ${t.cor}">TREINO ${id}</h2>`;
+            html += `<p class="text-slate-400 mb-6 text-sm">${t.titulo}</p>`;
+
+            t.exercicios.forEach((ex, i) => {
+                html += `
+                    <div class="card" onclick="toggleDone(this, '${ex.d}')">
+                        <div class="flex justify-between items-start mb-2">
+                            <h3 class="font-bold text-lg flex-1 leading-tight pr-2">${ex.n}</h3>
+                            <button class="sub-btn" onclick="showSub('${ex.n}', event)">TROCAR</button>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2 text-sm">
+                            <div class="text-slate-300"><b>${ex.s}</b> Séries</div>
+                            <div class="text-slate-300"><b>${ex.r}</b> Reps</div>
+                            <div class="bg-slate-700/50 px-2 py-1 rounded text-xs text-yellow-500 font-bold uppercase">${ex.m}</div>
+                            <div class="text-right text-xs text-slate-500">Descanso: ${ex.d}</div>
+                        </div>
+                    </div>
+                `;
+            });
+            container.innerHTML = html;
+            window.scrollTo(0,0);
+        }
+
+        function toggleDone(el, desc) {
+            el.classList.toggle('done');
+            if(el.classList.contains('done') && desc !== "0:00") startTimer(desc);
+        }
+
+        function showSub(nome, e) {
+            e.stopPropagation();
+            const list = document.getElementById('sub-list');
+            list.innerHTML = "";
+            
+            // Busca simplificada de substitutos
+            let found = false;
+            for(let key in subs) {
+                if(nome.includes(key)) {
+                    list.innerHTML = `<li>• ${subs[key]}</li>`;
+                    found = true;
+                }
+            }
+            if(!found) list.innerHTML = "<li>Consulte a lista geral no PDF para este exercício.</li>";
+            
+            document.getElementById('sub-modal').style.display = 'flex';
+        }
+
+        function closeModal() { document.getElementById('sub-modal').style.display = 'none'; }
+
+        let timerObj;
+        function startTimer(duration) {
+            clearInterval(timerObj);
+            const display = document.getElementById('timer-display');
+            const count = document.getElementById('time-count');
+            display.classList.remove('hidden');
+            
+            let time = parseInt(duration.split(':')[0]) * 60 + parseInt(duration.split(':')[1]);
+            
+            timerObj = setInterval(() => {
+                let m = Math.floor(time / 60);
+                let s = time % 60;
+                count.innerText = `${m}:${s < 10 ? '0' : ''}${s}`;
+                if(time <= 0) {
+                    clearInterval(timerObj);
+                    display.classList.add('hidden');
+                    if(window.navigator.vibrate) window.navigator.vibrate([200, 100, 200]);
+                }
+                time--;
+            }, 1000);
+        }
+
+        showTreino('A'); // Inicia no A
+    </script>
+</body>
+</html>
